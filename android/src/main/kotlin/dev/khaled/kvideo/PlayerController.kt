@@ -4,7 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
-import android.view.SurfaceView
+import android.view.LayoutInflater
+import android.view.TextureView
 import androidx.annotation.OptIn
 import androidx.core.net.toUri
 import androidx.core.view.children
@@ -35,7 +36,6 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
 import androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
 import androidx.media3.ui.PlayerView
-import androidx.media3.ui.PlayerView.SHOW_BUFFERING_NEVER
 import com.google.ads.interactivemedia.v3.api.ImaSdkFactory
 import com.google.ads.interactivemedia.v3.api.ImaSdkSettings
 import io.flutter.plugin.common.BinaryMessenger
@@ -49,10 +49,7 @@ class PlayerController(
     val binaryMessenger: BinaryMessenger,
     val textureRegistry: TextureRegistry,
 ) : PlayerControllerApi, TextureRegistry.SurfaceProducer.Callback {
-    val playerView = PlayerView(context).apply {
-        useController = false
-        setShowBuffering(SHOW_BUFFERING_NEVER)
-    }
+    val playerView = LayoutInflater.from(context).inflate(R.layout.kvideo_player_view, null) as PlayerView
     lateinit var player: ExoPlayer
         private set
 
@@ -229,7 +226,7 @@ class PlayerController(
                     eventHandler.listener.onVideoSizeUpdate(data) {}
                 } else {
                     playerView.player = player
-                    player.setVideoSurfaceView(playerView.videoSurfaceView as SurfaceView)
+                    player.setVideoTextureView(playerView.videoSurfaceView as TextureView)
                 }
 
                 player.prepare()
