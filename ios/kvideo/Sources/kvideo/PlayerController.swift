@@ -482,6 +482,15 @@ extension PlayerController {
         didReceive error: IMAAdError
     ) {
         print("AdsManager error:", error.message ?? error)
+        if player.currentItem == nil { return }
+        eventHandler.listener.onIMAStatusChange(
+            data: IMAEventData(
+                status: .contentResumeRequested,
+                skipOffsetSecond: nil,
+                adTagID: nil,
+            )
+        ) { _ in }
+        player.play()
     }
 
     public func adsLoader(

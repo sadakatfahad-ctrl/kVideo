@@ -140,14 +140,17 @@ class PiPActivity : ComponentActivity(), ServiceConnection {
         if (!isParentDestroyed) {
             // iterate app tasks available and navigate to launcher task (browse task)
             val activityManager = baseContext.getSystemService(ACTIVITY_SERVICE) as ActivityManager
-            val appTasks = activityManager.appTasks
-            for (task in appTasks) {
-                val baseIntent = task.taskInfo?.baseIntent
-                val categories = baseIntent?.categories
-                if (categories != null && categories.contains(Intent.CATEGORY_LAUNCHER)) {
-                    task.moveToFront()
-                    return
+            try {
+                val appTasks = activityManager.appTasks
+                for (task in appTasks) {
+                    val baseIntent = task.taskInfo?.baseIntent
+                    val categories = baseIntent?.categories
+                    if (categories != null && categories.contains(Intent.CATEGORY_LAUNCHER)) {
+                        task.moveToFront()
+                        return
+                    }
                 }
+            } catch (_: Exception) {
             }
         }
     }

@@ -4,16 +4,22 @@ import UIKit
 
 public class KVideoPlugin: NSObject, FlutterPlugin, PlayerInstance {
 
-    public static var controllers: [String: PlayerController] = [:]
+    public var controllers: [String: PlayerController] = [:]
 
     private var binaryMessenger: FlutterBinaryMessenger!
-    private var registrar: FlutterPluginRegistrar!
+    private var eventMessenger: FlutterBinaryMessenger!
 
     public static func register(with registrar: FlutterPluginRegistrar) {
         let instance = KVideoPlugin()
+        let liveness = EngineLiveness(registrar: registrar)
 
         instance.binaryMessenger = registrar.messenger()
-        instance.registrar = registrar
+        instance.eventMessenger = GuardedMessenger(
+            registrar.messenger(),
+            isAlive: { liveness.isRunning },
+            onEngineGone: { [weak instance] in instance?.disposeAll() }
+        )
+        registrar.publish(instance)
 
         // Player Controller
         PlayerInstanceSetup.setUp(
@@ -21,18 +27,14 @@ public class KVideoPlugin: NSObject, FlutterPlugin, PlayerInstance {
             api: instance
         )
 
-        // Cleanup
-        controllers.values.forEach { $0.dispose() }
-        controllers.removeAll()
-
         // Register PlatformView
         registrar.register(
-            PlayerFactory { id in return controllers[id]! },
+            PlayerFactory { [unowned instance] id in instance.controllers[id]! },
             withId: "dev.khaled.kvideo"
         )
 
         // Download Manager
-        let downloader = DownloadManager(messenger: registrar.messenger())
+        let downloader = DownloadManager(messenger: instance.eventMessenger)
         DownloadManagerApiSetup.setUp(
             binaryMessenger: registrar.messenger(),
             api: downloader
@@ -47,16 +49,25 @@ public class KVideoPlugin: NSObject, FlutterPlugin, PlayerInstance {
     // MARK: - PlayerInstance (Pigeon API)
 
     public func create(id: String) throws {
-        Self.controllers[id]?.dispose()
-        Self.controllers[id] = PlayerController(
+        controllers[id]?.dispose()
+        controllers[id] = PlayerController(
             suffix: id,
-            messenger: binaryMessenger
+            messenger: eventMessenger
         )
     }
 
     public func dispose(id: String) throws {
-        Self.controllers[id]?.dispose()
-        Self.controllers[id] = nil
+        controllers[id]?.dispose()
+        controllers[id] = nil
+    }
+
+    public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
+        disposeAll()
+    }
+
+    func disposeAll() {
+        controllers.values.forEach { $0.dispose() }
+        controllers.removeAll()
     }
     
     func setAutoEnterPiPMode(value: Bool) throws {}

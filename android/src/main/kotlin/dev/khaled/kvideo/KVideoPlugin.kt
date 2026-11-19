@@ -133,11 +133,15 @@ class KVideoPlugin : FlutterPlugin, ActivityAware, PlayerInstance, DRMInfoApi,
         val activity = activityPluginBinding?.activity ?: return
         if (!activity.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return
 
-        if (Build.VERSION.SDK_INT < VERSION_CODES.O) {
-            @Suppress("DEPRECATION") (activity.enterPictureInPictureMode())
-        } else {
-            val params = PictureInPictureParams.Builder().setActions(emptyList())
-            activity.enterPictureInPictureMode(params.build())
+        try {
+            if (Build.VERSION.SDK_INT < VERSION_CODES.O) {
+                @Suppress("DEPRECATION") (activity.enterPictureInPictureMode())
+            } else {
+                val params = PictureInPictureParams.Builder().setActions(emptyList())
+                activity.enterPictureInPictureMode(params.build())
+            }
+        } catch (_: IllegalStateException) {
+            return
         }
 
         if (Build.VERSION.SDK_INT >= VERSION_CODES.Q && !isServiceBound) {
