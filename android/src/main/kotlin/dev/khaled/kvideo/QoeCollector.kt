@@ -63,8 +63,6 @@ class QoeCollector(
     private var fatalErrors = 0
     private var nonFatalErrors = 0
 
-    private var pending: QoeSummary? = null
-
     init {
         QoeApi.setUp(binaryMessenger, this, suffix)
     }
@@ -76,9 +74,7 @@ class QoeCollector(
     }
 
     fun playRequested() {
-        if (pending == null && hasData()) pending = snapshot()
-        reset()
-        playRequestedAt = SystemClock.elapsedRealtime()
+        if (firstFrameAt == 0L) playRequestedAt = SystemClock.elapsedRealtime()
     }
 
     fun recovered(reason: String) {
@@ -92,10 +88,6 @@ class QoeCollector(
     }
 
     override fun takeSummary(): QoeSummary {
-        pending?.let {
-            pending = null
-            return it
-        }
         val summary = snapshot()
         reset()
         return summary
@@ -377,8 +369,6 @@ class QoeCollector(
     ) {
         this.droppedFrames += droppedFrames
     }
-
-    private fun hasData(): Boolean = firstFrameAt != 0L || playMs > 0 || bytes > 0
 
     private fun percentile(values: List<Long>, p: Double): Long? {
         if (values.isEmpty()) return null

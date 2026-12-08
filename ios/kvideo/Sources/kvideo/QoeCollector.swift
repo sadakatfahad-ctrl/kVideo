@@ -37,7 +37,6 @@ class QoeCollector: NSObject, QoeApi {
     private var formatChanges = 0
     private var fatalErrors = 0
     private var nonFatalErrors = 0
-    private var pending: QoeSummary?
 
     init(messenger: FlutterBinaryMessenger, suffix: String) {
         listener = QoeEventListener(binaryMessenger: messenger, messageChannelSuffix: suffix)
@@ -86,9 +85,7 @@ class QoeCollector: NSObject, QoeApi {
     }
 
     func playRequested() {
-        if pending == nil && hasData() { pending = snapshot() }
-        reset()
-        playRequestedAt = now()
+        if firstFrameAt == 0 { playRequestedAt = now() }
     }
 
     private func observe(item: AVPlayerItem?) {
@@ -254,10 +251,6 @@ class QoeCollector: NSObject, QoeApi {
     }
 
     func takeSummary() throws -> QoeSummary {
-        if let summary = pending {
-            pending = nil
-            return summary
-        }
         let summary = snapshot()
         reset()
         return summary
@@ -311,10 +304,6 @@ class QoeCollector: NSObject, QoeApi {
         case CTRadioAccessTechnologyEdge, CTRadioAccessTechnologyGPRS: return "gsm"
         default: return "cell"
         }
-    }
-
-    private func hasData() -> Bool {
-        firstFrameAt > 0 || playMs > 0 || (latestAccess()?.numberOfBytesTransferred ?? 0) > 0
     }
 
     private func percentile(_ values: [Double], _ p: Double) -> Int64? {
