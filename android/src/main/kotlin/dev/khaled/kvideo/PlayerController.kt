@@ -67,6 +67,8 @@ class PlayerController(
 
     val trackSelector = DefaultTrackSelector(context)
 
+    val qoe = QoeCollector(context, binaryMessenger, suffix)
+
     init {
         PlayerControllerApi.setUp(binaryMessenger, this, suffix)
     }
@@ -118,6 +120,7 @@ class PlayerController(
             playWhenReady = true
             if (imaSdkSettings?.isInitialized() ?: false) adsLoader.setPlayer(this)
             addListener(eventHandler)
+            qoe.attach(this)
         }
     }
 
@@ -134,6 +137,7 @@ class PlayerController(
 
     override fun play(media: Media) {
         Log.d("PlayerController_play", media.toString())
+        qoe.playRequested()
 
         val headers = media.headers ?: emptyMap()
         val mediaItem = MediaItem.Builder().setUri(media.url).apply {
@@ -391,6 +395,8 @@ class PlayerController(
     }
 
     override fun dispose() {
+        qoe.release()
+        QoeApi.setUp(binaryMessenger, null, suffix)
         if (imaSdkSettings?.isInitialized() ?: false) {
             adsLoader.setPlayer(null)
             adsLoader.release()

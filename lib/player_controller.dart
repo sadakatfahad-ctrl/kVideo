@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'gen/pigeon.g.dart';
 import 'kvideo.dart';
+import 'qoe_state.dart';
 
 final _instanceManager = PlayerInstance();
 
@@ -44,11 +45,13 @@ class PlayerController {
 
   late final _api = PlayerControllerApi(messageChannelSuffix: id);
   late final state = PlayerState(this);
+  late final qoe = QoeState(id);
 
   Future<void> initialize({PlayerConfiguration? configuration}) async {
     await _instanceManager.create(id);
     await _api.initialize(configuration);
     PlayerEventListener.setUp(state, messageChannelSuffix: id);
+    QoeEventListener.setUp(qoe, messageChannelSuffix: id);
 
     if (androidViewMode == AndroidViewMode.texture) {
       final value = await _api.initAndroidTextureView();
@@ -112,6 +115,7 @@ class PlayerController {
   Future<void> dispose() {
     _api.dispose();
     PlayerEventListener.setUp(null, messageChannelSuffix: id);
+    QoeEventListener.setUp(null, messageChannelSuffix: id);
     return _instanceManager.dispose(id);
   }
 

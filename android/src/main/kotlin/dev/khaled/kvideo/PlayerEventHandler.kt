@@ -87,6 +87,7 @@ class PlayerEventHandler(
         if (error is ExoPlaybackException) {
             // Retry Live Automatically
             if (error.cause is BehindLiveWindowException) {
+                playerController.qoe.recovered("live_window")
                 player.prepare()
                 return
             }
@@ -94,6 +95,7 @@ class PlayerEventHandler(
             // Recreate surface if needed
             error.message?.let {
                 if (it.contains("runtime error") || it.contains("format_supported=YES")) {
+                    playerController.qoe.recovered("surface")
                     playerController.reattachPlayerSurface()
                     return
                 }

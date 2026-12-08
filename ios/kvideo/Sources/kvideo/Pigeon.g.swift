@@ -206,6 +206,16 @@ enum DownloadStatus: Int {
   case finished = 3
 }
 
+/// ---------- QoE (playback quality telemetry) ---------- ///
+enum QoeEventType: Int {
+  case firstFrame = 0
+  case stallStart = 1
+  case stallEnd = 2
+  case variantChange = 3
+  case loadError = 4
+  case recovered = 5
+}
+
 /// Generated class from Pigeon that represents data sent in messages.
 struct VideoTextureData: Hashable {
   var textureId: Int64? = nil
@@ -561,6 +571,221 @@ struct WidevineInfo: Hashable {
   }
 }
 
+/// Generated class from Pigeon that represents data sent in messages.
+struct QoeEvent: Hashable {
+  var type: QoeEventType
+  var atMs: Int64
+  var positionMs: Int64
+  var bitrate: Int64? = nil
+  var width: Int64? = nil
+  var height: Int64? = nil
+  var bandwidth: Int64? = nil
+  var bufferMs: Int64? = nil
+  var durationMs: Int64? = nil
+  var httpStatus: Int64? = nil
+  var resource: String? = nil
+  var reason: String? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> QoeEvent? {
+    let type = pigeonVar_list[0] as! QoeEventType
+    let atMs = pigeonVar_list[1] as! Int64
+    let positionMs = pigeonVar_list[2] as! Int64
+    let bitrate: Int64? = nilOrValue(pigeonVar_list[3])
+    let width: Int64? = nilOrValue(pigeonVar_list[4])
+    let height: Int64? = nilOrValue(pigeonVar_list[5])
+    let bandwidth: Int64? = nilOrValue(pigeonVar_list[6])
+    let bufferMs: Int64? = nilOrValue(pigeonVar_list[7])
+    let durationMs: Int64? = nilOrValue(pigeonVar_list[8])
+    let httpStatus: Int64? = nilOrValue(pigeonVar_list[9])
+    let resource: String? = nilOrValue(pigeonVar_list[10])
+    let reason: String? = nilOrValue(pigeonVar_list[11])
+
+    return QoeEvent(
+      type: type,
+      atMs: atMs,
+      positionMs: positionMs,
+      bitrate: bitrate,
+      width: width,
+      height: height,
+      bandwidth: bandwidth,
+      bufferMs: bufferMs,
+      durationMs: durationMs,
+      httpStatus: httpStatus,
+      resource: resource,
+      reason: reason
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      type,
+      atMs,
+      positionMs,
+      bitrate,
+      width,
+      height,
+      bandwidth,
+      bufferMs,
+      durationMs,
+      httpStatus,
+      resource,
+      reason,
+    ]
+  }
+  static func == (lhs: QoeEvent, rhs: QoeEvent) -> Bool {
+    return deepEqualsPigeon(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPigeon(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct QoeSummary: Hashable {
+  var source: String
+  var joinTimeMs: Int64? = nil
+  var playMs: Int64
+  var stallCount: Int64
+  var stallMs: Int64
+  var meanBitrate: Int64? = nil
+  var meanBandwidth: Int64? = nil
+  var formatChanges: Int64
+  var throughputP10: Int64? = nil
+  var throughputP50: Int64? = nil
+  var ttfbP50Ms: Int64? = nil
+  var bytes: Int64
+  var droppedFrames: Int64
+  var hardwareDecoder: Bool? = nil
+  var cacheHitPerMille: Int64? = nil
+  var edgePop: String? = nil
+  var fatalErrors: Int64
+  var nonFatalErrors: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> QoeSummary? {
+    let source = pigeonVar_list[0] as! String
+    let joinTimeMs: Int64? = nilOrValue(pigeonVar_list[1])
+    let playMs = pigeonVar_list[2] as! Int64
+    let stallCount = pigeonVar_list[3] as! Int64
+    let stallMs = pigeonVar_list[4] as! Int64
+    let meanBitrate: Int64? = nilOrValue(pigeonVar_list[5])
+    let meanBandwidth: Int64? = nilOrValue(pigeonVar_list[6])
+    let formatChanges = pigeonVar_list[7] as! Int64
+    let throughputP10: Int64? = nilOrValue(pigeonVar_list[8])
+    let throughputP50: Int64? = nilOrValue(pigeonVar_list[9])
+    let ttfbP50Ms: Int64? = nilOrValue(pigeonVar_list[10])
+    let bytes = pigeonVar_list[11] as! Int64
+    let droppedFrames = pigeonVar_list[12] as! Int64
+    let hardwareDecoder: Bool? = nilOrValue(pigeonVar_list[13])
+    let cacheHitPerMille: Int64? = nilOrValue(pigeonVar_list[14])
+    let edgePop: String? = nilOrValue(pigeonVar_list[15])
+    let fatalErrors = pigeonVar_list[16] as! Int64
+    let nonFatalErrors = pigeonVar_list[17] as! Int64
+
+    return QoeSummary(
+      source: source,
+      joinTimeMs: joinTimeMs,
+      playMs: playMs,
+      stallCount: stallCount,
+      stallMs: stallMs,
+      meanBitrate: meanBitrate,
+      meanBandwidth: meanBandwidth,
+      formatChanges: formatChanges,
+      throughputP10: throughputP10,
+      throughputP50: throughputP50,
+      ttfbP50Ms: ttfbP50Ms,
+      bytes: bytes,
+      droppedFrames: droppedFrames,
+      hardwareDecoder: hardwareDecoder,
+      cacheHitPerMille: cacheHitPerMille,
+      edgePop: edgePop,
+      fatalErrors: fatalErrors,
+      nonFatalErrors: nonFatalErrors
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      source,
+      joinTimeMs,
+      playMs,
+      stallCount,
+      stallMs,
+      meanBitrate,
+      meanBandwidth,
+      formatChanges,
+      throughputP10,
+      throughputP50,
+      ttfbP50Ms,
+      bytes,
+      droppedFrames,
+      hardwareDecoder,
+      cacheHitPerMille,
+      edgePop,
+      fatalErrors,
+      nonFatalErrors,
+    ]
+  }
+  static func == (lhs: QoeSummary, rhs: QoeSummary) -> Bool {
+    return deepEqualsPigeon(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPigeon(value: toList(), hasher: &hasher)
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
+struct DeviceContext: Hashable {
+  var radio: String
+  var mccMnc: String? = nil
+  var linkDownKbps: Int64? = nil
+  var metered: Bool
+  var thermal: Int64
+  var lowPower: Bool
+  var ramMb: Int64? = nil
+  var freeDiskMb: Int64? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> DeviceContext? {
+    let radio = pigeonVar_list[0] as! String
+    let mccMnc: String? = nilOrValue(pigeonVar_list[1])
+    let linkDownKbps: Int64? = nilOrValue(pigeonVar_list[2])
+    let metered = pigeonVar_list[3] as! Bool
+    let thermal = pigeonVar_list[4] as! Int64
+    let lowPower = pigeonVar_list[5] as! Bool
+    let ramMb: Int64? = nilOrValue(pigeonVar_list[6])
+    let freeDiskMb: Int64? = nilOrValue(pigeonVar_list[7])
+
+    return DeviceContext(
+      radio: radio,
+      mccMnc: mccMnc,
+      linkDownKbps: linkDownKbps,
+      metered: metered,
+      thermal: thermal,
+      lowPower: lowPower,
+      ramMb: ramMb,
+      freeDiskMb: freeDiskMb
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      radio,
+      mccMnc,
+      linkDownKbps,
+      metered,
+      thermal,
+      lowPower,
+      ramMb,
+      freeDiskMb,
+    ]
+  }
+  static func == (lhs: DeviceContext, rhs: DeviceContext) -> Bool {
+    return deepEqualsPigeon(lhs.toList(), rhs.toList())  }
+  func hash(into hasher: inout Hasher) {
+    deepHashPigeon(value: toList(), hasher: &hasher)
+  }
+}
+
 private class PigeonPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -601,23 +826,35 @@ private class PigeonPigeonCodecReader: FlutterStandardReader {
       }
       return nil
     case 135:
-      return VideoTextureData.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return QoeEventType(rawValue: enumResultAsInt)
+      }
+      return nil
     case 136:
-      return IMAEventData.fromList(self.readValue() as! [Any?])
+      return VideoTextureData.fromList(self.readValue() as! [Any?])
     case 137:
-      return Media.fromList(self.readValue() as! [Any?])
+      return IMAEventData.fromList(self.readValue() as! [Any?])
     case 138:
-      return PlayerConfiguration.fromList(self.readValue() as! [Any?])
+      return Media.fromList(self.readValue() as! [Any?])
     case 139:
-      return BufferingConfig.fromList(self.readValue() as! [Any?])
+      return PlayerConfiguration.fromList(self.readValue() as! [Any?])
     case 140:
-      return SeekConfig.fromList(self.readValue() as! [Any?])
+      return BufferingConfig.fromList(self.readValue() as! [Any?])
     case 141:
-      return TrackData.fromList(self.readValue() as! [Any?])
+      return SeekConfig.fromList(self.readValue() as! [Any?])
     case 142:
-      return DownloadData.fromList(self.readValue() as! [Any?])
+      return TrackData.fromList(self.readValue() as! [Any?])
     case 143:
+      return DownloadData.fromList(self.readValue() as! [Any?])
+    case 144:
       return WidevineInfo.fromList(self.readValue() as! [Any?])
+    case 145:
+      return QoeEvent.fromList(self.readValue() as! [Any?])
+    case 146:
+      return QoeSummary.fromList(self.readValue() as! [Any?])
+    case 147:
+      return DeviceContext.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -644,32 +881,44 @@ private class PigeonPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? DownloadStatus {
       super.writeByte(134)
       super.writeValue(value.rawValue)
-    } else if let value = value as? VideoTextureData {
+    } else if let value = value as? QoeEventType {
       super.writeByte(135)
-      super.writeValue(value.toList())
-    } else if let value = value as? IMAEventData {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? VideoTextureData {
       super.writeByte(136)
       super.writeValue(value.toList())
-    } else if let value = value as? Media {
+    } else if let value = value as? IMAEventData {
       super.writeByte(137)
       super.writeValue(value.toList())
-    } else if let value = value as? PlayerConfiguration {
+    } else if let value = value as? Media {
       super.writeByte(138)
       super.writeValue(value.toList())
-    } else if let value = value as? BufferingConfig {
+    } else if let value = value as? PlayerConfiguration {
       super.writeByte(139)
       super.writeValue(value.toList())
-    } else if let value = value as? SeekConfig {
+    } else if let value = value as? BufferingConfig {
       super.writeByte(140)
       super.writeValue(value.toList())
-    } else if let value = value as? TrackData {
+    } else if let value = value as? SeekConfig {
       super.writeByte(141)
       super.writeValue(value.toList())
-    } else if let value = value as? DownloadData {
+    } else if let value = value as? TrackData {
       super.writeByte(142)
       super.writeValue(value.toList())
-    } else if let value = value as? WidevineInfo {
+    } else if let value = value as? DownloadData {
       super.writeByte(143)
+      super.writeValue(value.toList())
+    } else if let value = value as? WidevineInfo {
+      super.writeByte(144)
+      super.writeValue(value.toList())
+    } else if let value = value as? QoeEvent {
+      super.writeByte(145)
+      super.writeValue(value.toList())
+    } else if let value = value as? QoeSummary {
+      super.writeByte(146)
+      super.writeValue(value.toList())
+    } else if let value = value as? DeviceContext {
+      super.writeByte(147)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -1520,6 +1769,79 @@ class DRMInfoApiSetup {
       }
     } else {
       getWidevineInfoChannel.setMessageHandler(nil)
+    }
+  }
+}
+/// Generated protocol from Pigeon that represents Flutter messages that can be called from Swift.
+protocol QoeEventListenerProtocol {
+  func onQoeEvent(event eventArg: QoeEvent, completion: @escaping (Result<Void, PigeonError>) -> Void)
+}
+class QoeEventListener: QoeEventListenerProtocol {
+  private let binaryMessenger: FlutterBinaryMessenger
+  private let messageChannelSuffix: String
+  init(binaryMessenger: FlutterBinaryMessenger, messageChannelSuffix: String = "") {
+    self.binaryMessenger = binaryMessenger
+    self.messageChannelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+  }
+  var codec: PigeonPigeonCodec {
+    return PigeonPigeonCodec.shared
+  }
+  func onQoeEvent(event eventArg: QoeEvent, completion: @escaping (Result<Void, PigeonError>) -> Void) {
+    let channelName: String = "dev.flutter.pigeon.kvideo.QoeEventListener.onQoeEvent\(messageChannelSuffix)"
+    let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+    channel.sendMessage([eventArg] as [Any?]) { response in
+      guard let listResponse = response as? [Any?] else {
+        completion(.failure(createConnectionError(withChannelName: channelName)))
+        return
+      }
+      if listResponse.count > 1 {
+        let code: String = listResponse[0] as! String
+        let message: String? = nilOrValue(listResponse[1])
+        let details: String? = nilOrValue(listResponse[2])
+        completion(.failure(PigeonError(code: code, message: message, details: details)))
+      } else {
+        completion(.success(()))
+      }
+    }
+  }
+}
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol QoeApi {
+  func takeSummary() throws -> QoeSummary
+  func deviceContext() throws -> DeviceContext
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class QoeApiSetup {
+  static var codec: FlutterStandardMessageCodec { PigeonPigeonCodec.shared }
+  /// Sets up an instance of `QoeApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: QoeApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    let takeSummaryChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.kvideo.QoeApi.takeSummary\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      takeSummaryChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.takeSummary()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      takeSummaryChannel.setMessageHandler(nil)
+    }
+    let deviceContextChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.kvideo.QoeApi.deviceContext\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      deviceContextChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.deviceContext()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      deviceContextChannel.setMessageHandler(nil)
     }
   }
 }

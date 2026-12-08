@@ -311,3 +311,120 @@ class WidevineInfo {
     this.maxHdcpLevel,
   });
 }
+
+/// ---------- QoE (playback quality telemetry) ---------- ///
+
+enum QoeEventType {
+  firstFrame,
+  stallStart,
+  stallEnd,
+  variantChange,
+  loadError,
+  recovered,
+}
+
+class QoeEvent {
+  QoeEventType type;
+  int atMs;
+  int positionMs;
+  int? bitrate;
+  int? width;
+  int? height;
+  int? bandwidth;
+  int? bufferMs;
+  int? durationMs;
+  int? httpStatus;
+  String? resource;
+  String? reason;
+
+  QoeEvent({
+    required this.type,
+    required this.atMs,
+    required this.positionMs,
+    this.bitrate,
+    this.width,
+    this.height,
+    this.bandwidth,
+    this.bufferMs,
+    this.durationMs,
+    this.httpStatus,
+    this.resource,
+    this.reason,
+  });
+}
+
+class QoeSummary {
+  String source;
+  int? joinTimeMs;
+  int playMs;
+  int stallCount;
+  int stallMs;
+  int? meanBitrate;
+  int? meanBandwidth;
+  int formatChanges;
+  int? throughputP10;
+  int? throughputP50;
+  int? ttfbP50Ms;
+  int bytes;
+  int droppedFrames;
+  bool? hardwareDecoder;
+  int? cacheHitPerMille;
+  String? edgePop;
+  int fatalErrors;
+  int nonFatalErrors;
+
+  QoeSummary({
+    required this.source,
+    this.joinTimeMs,
+    required this.playMs,
+    required this.stallCount,
+    required this.stallMs,
+    this.meanBitrate,
+    this.meanBandwidth,
+    required this.formatChanges,
+    this.throughputP10,
+    this.throughputP50,
+    this.ttfbP50Ms,
+    required this.bytes,
+    required this.droppedFrames,
+    this.hardwareDecoder,
+    this.cacheHitPerMille,
+    this.edgePop,
+    required this.fatalErrors,
+    required this.nonFatalErrors,
+  });
+}
+
+class DeviceContext {
+  String radio;
+  String? mccMnc;
+  int? linkDownKbps;
+  bool metered;
+  int thermal;
+  bool lowPower;
+  int? ramMb;
+  int? freeDiskMb;
+
+  DeviceContext({
+    required this.radio,
+    this.mccMnc,
+    this.linkDownKbps,
+    required this.metered,
+    required this.thermal,
+    required this.lowPower,
+    this.ramMb,
+    this.freeDiskMb,
+  });
+}
+
+@FlutterApi()
+abstract class QoeEventListener {
+  void onQoeEvent(QoeEvent event);
+}
+
+@HostApi()
+abstract class QoeApi {
+  QoeSummary takeSummary();
+
+  DeviceContext deviceContext();
+}

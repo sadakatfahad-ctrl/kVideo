@@ -113,6 +113,16 @@ enum DownloadStatus {
   finished,
 }
 
+/// ---------- QoE (playback quality telemetry) ---------- ///
+enum QoeEventType {
+  firstFrame,
+  stallStart,
+  stallEnd,
+  variantChange,
+  loadError,
+  recovered,
+}
+
 class VideoTextureData {
   VideoTextureData({
     this.textureId,
@@ -643,6 +653,304 @@ class WidevineInfo {
 ;
 }
 
+class QoeEvent {
+  QoeEvent({
+    required this.type,
+    required this.atMs,
+    required this.positionMs,
+    this.bitrate,
+    this.width,
+    this.height,
+    this.bandwidth,
+    this.bufferMs,
+    this.durationMs,
+    this.httpStatus,
+    this.resource,
+    this.reason,
+  });
+
+  QoeEventType type;
+
+  int atMs;
+
+  int positionMs;
+
+  int? bitrate;
+
+  int? width;
+
+  int? height;
+
+  int? bandwidth;
+
+  int? bufferMs;
+
+  int? durationMs;
+
+  int? httpStatus;
+
+  String? resource;
+
+  String? reason;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      type,
+      atMs,
+      positionMs,
+      bitrate,
+      width,
+      height,
+      bandwidth,
+      bufferMs,
+      durationMs,
+      httpStatus,
+      resource,
+      reason,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static QoeEvent decode(Object result) {
+    result as List<Object?>;
+    return QoeEvent(
+      type: result[0]! as QoeEventType,
+      atMs: result[1]! as int,
+      positionMs: result[2]! as int,
+      bitrate: result[3] as int?,
+      width: result[4] as int?,
+      height: result[5] as int?,
+      bandwidth: result[6] as int?,
+      bufferMs: result[7] as int?,
+      durationMs: result[8] as int?,
+      httpStatus: result[9] as int?,
+      resource: result[10] as String?,
+      reason: result[11] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! QoeEvent || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
+class QoeSummary {
+  QoeSummary({
+    required this.source,
+    this.joinTimeMs,
+    required this.playMs,
+    required this.stallCount,
+    required this.stallMs,
+    this.meanBitrate,
+    this.meanBandwidth,
+    required this.formatChanges,
+    this.throughputP10,
+    this.throughputP50,
+    this.ttfbP50Ms,
+    required this.bytes,
+    required this.droppedFrames,
+    this.hardwareDecoder,
+    this.cacheHitPerMille,
+    this.edgePop,
+    required this.fatalErrors,
+    required this.nonFatalErrors,
+  });
+
+  String source;
+
+  int? joinTimeMs;
+
+  int playMs;
+
+  int stallCount;
+
+  int stallMs;
+
+  int? meanBitrate;
+
+  int? meanBandwidth;
+
+  int formatChanges;
+
+  int? throughputP10;
+
+  int? throughputP50;
+
+  int? ttfbP50Ms;
+
+  int bytes;
+
+  int droppedFrames;
+
+  bool? hardwareDecoder;
+
+  int? cacheHitPerMille;
+
+  String? edgePop;
+
+  int fatalErrors;
+
+  int nonFatalErrors;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      source,
+      joinTimeMs,
+      playMs,
+      stallCount,
+      stallMs,
+      meanBitrate,
+      meanBandwidth,
+      formatChanges,
+      throughputP10,
+      throughputP50,
+      ttfbP50Ms,
+      bytes,
+      droppedFrames,
+      hardwareDecoder,
+      cacheHitPerMille,
+      edgePop,
+      fatalErrors,
+      nonFatalErrors,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static QoeSummary decode(Object result) {
+    result as List<Object?>;
+    return QoeSummary(
+      source: result[0]! as String,
+      joinTimeMs: result[1] as int?,
+      playMs: result[2]! as int,
+      stallCount: result[3]! as int,
+      stallMs: result[4]! as int,
+      meanBitrate: result[5] as int?,
+      meanBandwidth: result[6] as int?,
+      formatChanges: result[7]! as int,
+      throughputP10: result[8] as int?,
+      throughputP50: result[9] as int?,
+      ttfbP50Ms: result[10] as int?,
+      bytes: result[11]! as int,
+      droppedFrames: result[12]! as int,
+      hardwareDecoder: result[13] as bool?,
+      cacheHitPerMille: result[14] as int?,
+      edgePop: result[15] as String?,
+      fatalErrors: result[16]! as int,
+      nonFatalErrors: result[17]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! QoeSummary || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
+class DeviceContext {
+  DeviceContext({
+    required this.radio,
+    this.mccMnc,
+    this.linkDownKbps,
+    required this.metered,
+    required this.thermal,
+    required this.lowPower,
+    this.ramMb,
+    this.freeDiskMb,
+  });
+
+  String radio;
+
+  String? mccMnc;
+
+  int? linkDownKbps;
+
+  bool metered;
+
+  int thermal;
+
+  bool lowPower;
+
+  int? ramMb;
+
+  int? freeDiskMb;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      radio,
+      mccMnc,
+      linkDownKbps,
+      metered,
+      thermal,
+      lowPower,
+      ramMb,
+      freeDiskMb,
+    ];
+  }
+
+  Object encode() {
+    return _toList();  }
+
+  static DeviceContext decode(Object result) {
+    result as List<Object?>;
+    return DeviceContext(
+      radio: result[0]! as String,
+      mccMnc: result[1] as String?,
+      linkDownKbps: result[2] as int?,
+      metered: result[3]! as bool,
+      thermal: result[4]! as int,
+      lowPower: result[5]! as bool,
+      ramMb: result[6] as int?,
+      freeDiskMb: result[7] as int?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! DeviceContext || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(encode(), other.encode());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => Object.hashAll(_toList())
+;
+}
+
 
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
@@ -669,32 +977,44 @@ class _PigeonCodec extends StandardMessageCodec {
     }    else if (value is DownloadStatus) {
       buffer.putUint8(134);
       writeValue(buffer, value.index);
-    }    else if (value is VideoTextureData) {
+    }    else if (value is QoeEventType) {
       buffer.putUint8(135);
-      writeValue(buffer, value.encode());
-    }    else if (value is IMAEventData) {
+      writeValue(buffer, value.index);
+    }    else if (value is VideoTextureData) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    }    else if (value is Media) {
+    }    else if (value is IMAEventData) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    }    else if (value is PlayerConfiguration) {
+    }    else if (value is Media) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    }    else if (value is BufferingConfig) {
+    }    else if (value is PlayerConfiguration) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    }    else if (value is SeekConfig) {
+    }    else if (value is BufferingConfig) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    }    else if (value is TrackData) {
+    }    else if (value is SeekConfig) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    }    else if (value is DownloadData) {
+    }    else if (value is TrackData) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    }    else if (value is WidevineInfo) {
+    }    else if (value is DownloadData) {
       buffer.putUint8(143);
+      writeValue(buffer, value.encode());
+    }    else if (value is WidevineInfo) {
+      buffer.putUint8(144);
+      writeValue(buffer, value.encode());
+    }    else if (value is QoeEvent) {
+      buffer.putUint8(145);
+      writeValue(buffer, value.encode());
+    }    else if (value is QoeSummary) {
+      buffer.putUint8(146);
+      writeValue(buffer, value.encode());
+    }    else if (value is DeviceContext) {
+      buffer.putUint8(147);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -723,23 +1043,32 @@ class _PigeonCodec extends StandardMessageCodec {
         final int? value = readValue(buffer) as int?;
         return value == null ? null : DownloadStatus.values[value];
       case 135: 
-        return VideoTextureData.decode(readValue(buffer)!);
+        final int? value = readValue(buffer) as int?;
+        return value == null ? null : QoeEventType.values[value];
       case 136: 
-        return IMAEventData.decode(readValue(buffer)!);
+        return VideoTextureData.decode(readValue(buffer)!);
       case 137: 
-        return Media.decode(readValue(buffer)!);
+        return IMAEventData.decode(readValue(buffer)!);
       case 138: 
-        return PlayerConfiguration.decode(readValue(buffer)!);
+        return Media.decode(readValue(buffer)!);
       case 139: 
-        return BufferingConfig.decode(readValue(buffer)!);
+        return PlayerConfiguration.decode(readValue(buffer)!);
       case 140: 
-        return SeekConfig.decode(readValue(buffer)!);
+        return BufferingConfig.decode(readValue(buffer)!);
       case 141: 
-        return TrackData.decode(readValue(buffer)!);
+        return SeekConfig.decode(readValue(buffer)!);
       case 142: 
-        return DownloadData.decode(readValue(buffer)!);
+        return TrackData.decode(readValue(buffer)!);
       case 143: 
+        return DownloadData.decode(readValue(buffer)!);
+      case 144: 
         return WidevineInfo.decode(readValue(buffer)!);
+      case 145: 
+        return QoeEvent.decode(readValue(buffer)!);
+      case 146: 
+        return QoeSummary.decode(readValue(buffer)!);
+      case 147: 
+        return DeviceContext.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -1968,6 +2297,111 @@ class DRMInfoApi {
       );
     } else {
       return (pigeonVar_replyList[0] as WidevineInfo?)!;
+    }
+  }
+}
+
+abstract class QoeEventListener {
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  void onQoeEvent(QoeEvent event);
+
+  static void setUp(QoeEventListener? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = '',}) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    {
+      final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+          'dev.flutter.pigeon.kvideo.QoeEventListener.onQoeEvent$messageChannelSuffix', pigeonChannelCodec,
+          binaryMessenger: binaryMessenger);
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          assert(message != null,
+          'Argument for dev.flutter.pigeon.kvideo.QoeEventListener.onQoeEvent was null.');
+          final List<Object?> args = (message as List<Object?>?)!;
+          final QoeEvent? arg_event = (args[0] as QoeEvent?);
+          assert(arg_event != null,
+              'Argument for dev.flutter.pigeon.kvideo.QoeEventListener.onQoeEvent was null, expected non-null QoeEvent.');
+          try {
+            api.onQoeEvent(arg_event!);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          }          catch (e) {
+            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          }
+        });
+      }
+    }
+  }
+}
+
+class QoeApi {
+  /// Constructor for [QoeApi].  The [binaryMessenger] named argument is
+  /// available for dependency injection.  If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  QoeApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+      : pigeonVar_binaryMessenger = binaryMessenger,
+        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  Future<QoeSummary> takeSummary() async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.kvideo.QoeApi.takeSummary$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as QoeSummary?)!;
+    }
+  }
+
+  Future<DeviceContext> deviceContext() async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.kvideo.QoeApi.deviceContext$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else if (pigeonVar_replyList[0] == null) {
+      throw PlatformException(
+        code: 'null-error',
+        message: 'Host platform returned null value for non-null return value.',
+      );
+    } else {
+      return (pigeonVar_replyList[0] as DeviceContext?)!;
     }
   }
 }

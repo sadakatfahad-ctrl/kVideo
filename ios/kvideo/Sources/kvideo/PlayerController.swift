@@ -27,6 +27,7 @@ public class PlayerController: NSObject, FlutterPlatformView,
 
     var player = AVPlayer()
     private var eventHandler: PlayerEventHandler!
+    private var qoe: QoeCollector?
     var playerItem: AVPlayerItem?
     private var drmLoaderDelegate: DRMLoaderDelegate?
     var tracks: [TrackData] = []
@@ -76,6 +77,8 @@ public class PlayerController: NSObject, FlutterPlatformView,
             api: self,
             messageChannelSuffix: suffix
         )
+        qoe = QoeCollector(messenger: messenger, suffix: suffix)
+        qoe?.attach(controller: self)
     }
 
     // ---------------------------------------------------------------------
@@ -113,6 +116,7 @@ public class PlayerController: NSObject, FlutterPlatformView,
             print("Unsupported url: \(media.url)")
             return
         }
+        qoe?.playRequested()
 
         var asset = AVURLAsset(
             url: url,
@@ -326,6 +330,9 @@ public class PlayerController: NSObject, FlutterPlatformView,
             eventHandler.removeObservers()
             eventHandler = nil
         }
+        qoe?.release()
+        qoe = nil
+        QoeApiSetup.setUp(binaryMessenger: messenger, api: nil, messageChannelSuffix: suffix)
 
         // Clean up IMA SDK
         adsManager?.destroy()

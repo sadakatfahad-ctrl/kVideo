@@ -191,6 +191,22 @@ enum class DownloadStatus(val raw: Int) {
   }
 }
 
+/** ---------- QoE (playback quality telemetry) ---------- /// */
+enum class QoeEventType(val raw: Int) {
+  FIRST_FRAME(0),
+  STALL_START(1),
+  STALL_END(2),
+  VARIANT_CHANGE(3),
+  LOAD_ERROR(4),
+  RECOVERED(5);
+
+  companion object {
+    fun ofRaw(raw: Int): QoeEventType? {
+      return values().firstOrNull { it.raw == raw }
+    }
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class VideoTextureData (
   val textureId: Long? = null,
@@ -541,6 +557,195 @@ data class WidevineInfo (
 
   override fun hashCode(): Int = toList().hashCode()
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class QoeEvent (
+  val type: QoeEventType,
+  val atMs: Long,
+  val positionMs: Long,
+  val bitrate: Long? = null,
+  val width: Long? = null,
+  val height: Long? = null,
+  val bandwidth: Long? = null,
+  val bufferMs: Long? = null,
+  val durationMs: Long? = null,
+  val httpStatus: Long? = null,
+  val resource: String? = null,
+  val reason: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): QoeEvent {
+      val type = pigeonVar_list[0] as QoeEventType
+      val atMs = pigeonVar_list[1] as Long
+      val positionMs = pigeonVar_list[2] as Long
+      val bitrate = pigeonVar_list[3] as Long?
+      val width = pigeonVar_list[4] as Long?
+      val height = pigeonVar_list[5] as Long?
+      val bandwidth = pigeonVar_list[6] as Long?
+      val bufferMs = pigeonVar_list[7] as Long?
+      val durationMs = pigeonVar_list[8] as Long?
+      val httpStatus = pigeonVar_list[9] as Long?
+      val resource = pigeonVar_list[10] as String?
+      val reason = pigeonVar_list[11] as String?
+      return QoeEvent(type, atMs, positionMs, bitrate, width, height, bandwidth, bufferMs, durationMs, httpStatus, resource, reason)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      type,
+      atMs,
+      positionMs,
+      bitrate,
+      width,
+      height,
+      bandwidth,
+      bufferMs,
+      durationMs,
+      httpStatus,
+      resource,
+      reason,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is QoeEvent) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return PigeonPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class QoeSummary (
+  val source: String,
+  val joinTimeMs: Long? = null,
+  val playMs: Long,
+  val stallCount: Long,
+  val stallMs: Long,
+  val meanBitrate: Long? = null,
+  val meanBandwidth: Long? = null,
+  val formatChanges: Long,
+  val throughputP10: Long? = null,
+  val throughputP50: Long? = null,
+  val ttfbP50Ms: Long? = null,
+  val bytes: Long,
+  val droppedFrames: Long,
+  val hardwareDecoder: Boolean? = null,
+  val cacheHitPerMille: Long? = null,
+  val edgePop: String? = null,
+  val fatalErrors: Long,
+  val nonFatalErrors: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): QoeSummary {
+      val source = pigeonVar_list[0] as String
+      val joinTimeMs = pigeonVar_list[1] as Long?
+      val playMs = pigeonVar_list[2] as Long
+      val stallCount = pigeonVar_list[3] as Long
+      val stallMs = pigeonVar_list[4] as Long
+      val meanBitrate = pigeonVar_list[5] as Long?
+      val meanBandwidth = pigeonVar_list[6] as Long?
+      val formatChanges = pigeonVar_list[7] as Long
+      val throughputP10 = pigeonVar_list[8] as Long?
+      val throughputP50 = pigeonVar_list[9] as Long?
+      val ttfbP50Ms = pigeonVar_list[10] as Long?
+      val bytes = pigeonVar_list[11] as Long
+      val droppedFrames = pigeonVar_list[12] as Long
+      val hardwareDecoder = pigeonVar_list[13] as Boolean?
+      val cacheHitPerMille = pigeonVar_list[14] as Long?
+      val edgePop = pigeonVar_list[15] as String?
+      val fatalErrors = pigeonVar_list[16] as Long
+      val nonFatalErrors = pigeonVar_list[17] as Long
+      return QoeSummary(source, joinTimeMs, playMs, stallCount, stallMs, meanBitrate, meanBandwidth, formatChanges, throughputP10, throughputP50, ttfbP50Ms, bytes, droppedFrames, hardwareDecoder, cacheHitPerMille, edgePop, fatalErrors, nonFatalErrors)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      source,
+      joinTimeMs,
+      playMs,
+      stallCount,
+      stallMs,
+      meanBitrate,
+      meanBandwidth,
+      formatChanges,
+      throughputP10,
+      throughputP50,
+      ttfbP50Ms,
+      bytes,
+      droppedFrames,
+      hardwareDecoder,
+      cacheHitPerMille,
+      edgePop,
+      fatalErrors,
+      nonFatalErrors,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is QoeSummary) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return PigeonPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class DeviceContext (
+  val radio: String,
+  val mccMnc: String? = null,
+  val linkDownKbps: Long? = null,
+  val metered: Boolean,
+  val thermal: Long,
+  val lowPower: Boolean,
+  val ramMb: Long? = null,
+  val freeDiskMb: Long? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): DeviceContext {
+      val radio = pigeonVar_list[0] as String
+      val mccMnc = pigeonVar_list[1] as String?
+      val linkDownKbps = pigeonVar_list[2] as Long?
+      val metered = pigeonVar_list[3] as Boolean
+      val thermal = pigeonVar_list[4] as Long
+      val lowPower = pigeonVar_list[5] as Boolean
+      val ramMb = pigeonVar_list[6] as Long?
+      val freeDiskMb = pigeonVar_list[7] as Long?
+      return DeviceContext(radio, mccMnc, linkDownKbps, metered, thermal, lowPower, ramMb, freeDiskMb)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      radio,
+      mccMnc,
+      linkDownKbps,
+      metered,
+      thermal,
+      lowPower,
+      ramMb,
+      freeDiskMb,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other !is DeviceContext) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    return PigeonPigeonUtils.deepEquals(toList(), other.toList())  }
+
+  override fun hashCode(): Int = toList().hashCode()
+}
 private open class PigeonPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -575,48 +780,68 @@ private open class PigeonPigeonCodec : StandardMessageCodec() {
         }
       }
       135.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
-          VideoTextureData.fromList(it)
+        return (readValue(buffer) as Long?)?.let {
+          QoeEventType.ofRaw(it.toInt())
         }
       }
       136.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          IMAEventData.fromList(it)
+          VideoTextureData.fromList(it)
         }
       }
       137.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          Media.fromList(it)
+          IMAEventData.fromList(it)
         }
       }
       138.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          PlayerConfiguration.fromList(it)
+          Media.fromList(it)
         }
       }
       139.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          BufferingConfig.fromList(it)
+          PlayerConfiguration.fromList(it)
         }
       }
       140.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          SeekConfig.fromList(it)
+          BufferingConfig.fromList(it)
         }
       }
       141.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          TrackData.fromList(it)
+          SeekConfig.fromList(it)
         }
       }
       142.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          DownloadData.fromList(it)
+          TrackData.fromList(it)
         }
       }
       143.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
+          DownloadData.fromList(it)
+        }
+      }
+      144.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
           WidevineInfo.fromList(it)
+        }
+      }
+      145.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          QoeEvent.fromList(it)
+        }
+      }
+      146.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          QoeSummary.fromList(it)
+        }
+      }
+      147.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          DeviceContext.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -648,40 +873,56 @@ private open class PigeonPigeonCodec : StandardMessageCodec() {
         stream.write(134)
         writeValue(stream, value.raw.toLong())
       }
-      is VideoTextureData -> {
+      is QoeEventType -> {
         stream.write(135)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is IMAEventData -> {
+      is VideoTextureData -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is Media -> {
+      is IMAEventData -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is PlayerConfiguration -> {
+      is Media -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is BufferingConfig -> {
+      is PlayerConfiguration -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is SeekConfig -> {
+      is BufferingConfig -> {
         stream.write(140)
         writeValue(stream, value.toList())
       }
-      is TrackData -> {
+      is SeekConfig -> {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is DownloadData -> {
+      is TrackData -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is WidevineInfo -> {
+      is DownloadData -> {
         stream.write(143)
+        writeValue(stream, value.toList())
+      }
+      is WidevineInfo -> {
+        stream.write(144)
+        writeValue(stream, value.toList())
+      }
+      is QoeEvent -> {
+        stream.write(145)
+        writeValue(stream, value.toList())
+      }
+      is QoeSummary -> {
+        stream.write(146)
+        writeValue(stream, value.toList())
+      }
+      is DeviceContext -> {
+        stream.write(147)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1559,6 +1800,79 @@ interface DRMInfoApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               listOf(api.getWidevineInfo())
+            } catch (exception: Throwable) {
+              PigeonPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/** Generated class from Pigeon that represents Flutter messages that can be called from Kotlin. */
+class QoeEventListener(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
+  companion object {
+    /** The codec used by QoeEventListener. */
+    val codec: MessageCodec<Any?> by lazy {
+      PigeonPigeonCodec()
+    }
+  }
+  fun onQoeEvent(eventArg: QoeEvent, callback: (Result<Unit>) -> Unit)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    val channelName = "dev.flutter.pigeon.kvideo.QoeEventListener.onQoeEvent$separatedMessageChannelSuffix"
+    val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+    channel.send(listOf(eventArg)) {
+      if (it is List<*>) {
+        if (it.size > 1) {
+          callback(Result.failure(FlutterError(it[0] as String, it[1] as String, it[2] as String?)))
+        } else {
+          callback(Result.success(Unit))
+        }
+      } else {
+        callback(Result.failure(PigeonPigeonUtils.createConnectionError(channelName)))
+      } 
+    }
+  }
+}
+/** Generated interface from Pigeon that represents a handler of messages from Flutter. */
+interface QoeApi {
+  fun takeSummary(): QoeSummary
+  fun deviceContext(): DeviceContext
+
+  companion object {
+    /** The codec used by QoeApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PigeonPigeonCodec()
+    }
+    /** Sets up an instance of `QoeApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: QoeApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.kvideo.QoeApi.takeSummary$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.takeSummary())
+            } catch (exception: Throwable) {
+              PigeonPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.kvideo.QoeApi.deviceContext$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.deviceContext())
             } catch (exception: Throwable) {
               PigeonPigeonUtils.wrapError(exception)
             }
