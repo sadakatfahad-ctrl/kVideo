@@ -1026,6 +1026,7 @@ protocol PlayerControllerApi {
   func getPlaybackStatus() throws -> PlaybackStatus
   func getPlaybackSpeed() throws -> Double
   func setPlaybackSpeed(speed: Double) throws
+  func setMuted(muted: Bool) throws
   func getFit() throws -> BoxFitMode
   func setFit(fit: BoxFitMode) throws
   func isPlayingIMA() throws -> Bool
@@ -1255,6 +1256,21 @@ class PlayerControllerApiSetup {
       }
     } else {
       setPlaybackSpeedChannel.setMessageHandler(nil)
+    }
+    let setMutedChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.kvideo.PlayerControllerApi.setMuted\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setMutedChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let mutedArg = args[0] as! Bool
+        do {
+          try api.setMuted(muted: mutedArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setMutedChannel.setMessageHandler(nil)
     }
     let getFitChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.kvideo.PlayerControllerApi.getFit\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

@@ -112,6 +112,9 @@ class PlayerController {
     return _api.setPlaybackSpeed(speed);
   }
 
+  /// Silences this player only. The device volume is left alone.
+  Future<void> setMuted(bool muted) => _api.setMuted(muted);
+
   Future<void> dispose() {
     _api.dispose();
     PlayerEventListener.setUp(null, messageChannelSuffix: id);

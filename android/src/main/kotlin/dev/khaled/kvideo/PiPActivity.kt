@@ -38,6 +38,8 @@ class PiPActivity : ComponentActivity(), ServiceConnection {
 
     var isParentDestroyed = false
 
+    private var wasDismissed = false
+
     var isServiceBound = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -101,6 +103,12 @@ class PiPActivity : ComponentActivity(), ServiceConnection {
     }
 
 
+    // Locking the screen stops this activity too, so a later zoom must not look like a close.
+    override fun onStart() {
+        super.onStart()
+        shouldResumeParentActivity = true
+    }
+
     override fun onStop() {
         shouldResumeParentActivity = false
         super.onStop()
@@ -126,6 +134,7 @@ class PiPActivity : ComponentActivity(), ServiceConnection {
     override fun finishAndRemoveTask() {
         super.finishAndRemoveTask()
         if (::playerView.isInitialized) playerView.player = null
+        wasDismissed = !shouldResumeParentActivity
         PiPManager.notifyPipExited(shouldResumeParentActivity)
     }
 
@@ -137,7 +146,7 @@ class PiPActivity : ComponentActivity(), ServiceConnection {
             stopService(serviceIntent)
         }
 
-        if (!isParentDestroyed) {
+        if (!isParentDestroyed && !wasDismissed) {
             // iterate app tasks available and navigate to launcher task (browse task)
             val activityManager = baseContext.getSystemService(ACTIVITY_SERVICE) as ActivityManager
             try {

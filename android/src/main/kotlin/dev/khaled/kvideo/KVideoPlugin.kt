@@ -39,6 +39,22 @@ class KVideoPlugin : FlutterPlugin, ActivityAware, PlayerInstance, DRMInfoApi,
 
     companion object {
         val controllers = mutableMapOf<String, PlayerController>()
+
+        private var isParentInPiPMode = false
+
+        /**
+         * The host activity must call this when `onPictureInPictureModeChanged(false)` arrives.
+         * A plugin gets no such callback, and `onStop` alone can't stand in for it: locking the
+         * screen also stops an activity that is still in picture-in-picture.
+         *
+         * @param dismissed true if the user closed the window, i.e. the activity is already stopped.
+         */
+        fun onParentPiPExited(dismissed: Boolean) {
+            if (!isParentInPiPMode) return
+            isParentInPiPMode = false
+            val mode = if (dismissed) PiPMode.CLOSED else PiPMode.INACTIVE
+            controllers.values.forEach { it.notifyPiPModeChange(mode) }
+        }
     }
 
     private lateinit var context: Context
@@ -47,7 +63,6 @@ class KVideoPlugin : FlutterPlugin, ActivityAware, PlayerInstance, DRMInfoApi,
 
     private var activityPluginBinding: ActivityPluginBinding? = null
 
-    var isParentInPiPMode = false
     var isServiceBound = false
 
 
@@ -162,26 +177,6 @@ class KVideoPlugin : FlutterPlugin, ActivityAware, PlayerInstance, DRMInfoApi,
     }
 
 
-    override fun onStop(owner: LifecycleOwner) {
-        super.onStop(owner)
-        if (!isParentInPiPMode) return
-        controllers.values.forEach {
-            it.notifyPiPModeChange(PiPMode.CLOSED)
-        }
-
-        isParentInPiPMode = false
-    }
-
-    override fun onResume(owner: LifecycleOwner) {
-        super.onResume(owner)
-        if (!isParentInPiPMode) return
-        controllers.values.forEach {
-            it.notifyPiPModeChange(PiPMode.INACTIVE)
-        }
-
-        isParentInPiPMode = false
-    }
-
     override fun onServiceConnected(p0: ComponentName?, p1: IBinder?) {
         isServiceBound = true
     }
@@ -201,6 +196,7 @@ class KVideoPlugin : FlutterPlugin, ActivityAware, PlayerInstance, DRMInfoApi,
 
         if (PiPManager.isPiPActive()) PiPManager.stopPiPActivity()
 
+        isParentInPiPMode = false
         controllers.values.forEach { it.dispose() }
         controllers.clear()
     }

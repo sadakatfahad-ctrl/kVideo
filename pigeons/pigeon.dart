@@ -124,6 +124,8 @@ abstract class PlayerControllerApi {
 
   void setPlaybackSpeed(double speed);
 
+  void setMuted(bool muted);
+
   BoxFitMode getFit();
 
   void setFit(BoxFitMode fit);

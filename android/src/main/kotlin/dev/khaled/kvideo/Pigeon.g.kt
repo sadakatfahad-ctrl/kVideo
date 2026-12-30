@@ -1029,6 +1029,7 @@ interface PlayerControllerApi {
   fun getPlaybackStatus(): PlaybackStatus
   fun getPlaybackSpeed(): Double
   fun setPlaybackSpeed(speed: Double)
+  fun setMuted(muted: Boolean)
   fun getFit(): BoxFitMode
   fun setFit(fit: BoxFitMode)
   fun isPlayingIMA(): Boolean
@@ -1293,6 +1294,24 @@ interface PlayerControllerApi {
             val speedArg = args[0] as Double
             val wrapped: List<Any?> = try {
               api.setPlaybackSpeed(speedArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PigeonPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.kvideo.PlayerControllerApi.setMuted$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val mutedArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setMuted(mutedArg)
               listOf(null)
             } catch (exception: Throwable) {
               PigeonPigeonUtils.wrapError(exception)

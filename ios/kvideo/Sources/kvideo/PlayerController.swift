@@ -36,6 +36,7 @@ public class PlayerController: NSObject, FlutterPlatformView,
     public func view() -> UIView { return playerView }
 
     private var pipController: AVPictureInPictureController?
+    private var isRestoringFromPiP = false
 
     // We have to store it because AVPlayer does not have exo like configuration
     private var kConfig: PlayerConfiguration?
@@ -207,6 +208,8 @@ public class PlayerController: NSObject, FlutterPlatformView,
     func setPlaybackSpeed(speed: Double) throws {
         player.rate = Float(speed)
     }
+
+    func setMuted(muted: Bool) throws { player.isMuted = muted }
 
     func getProgressSecond() throws -> Int64 {
         return Int64(player.currentTime().seconds)
@@ -599,16 +602,27 @@ extension PlayerController {
     public func pictureInPictureControllerWillStartPictureInPicture(
         _ pictureInPictureController: AVPictureInPictureController
     ) {
+        isRestoringFromPiP = false
         self.eventHandler.listener.onPiPModeChange(mode: PiPMode.active) { _ in
         }
+    }
+
+    // Only called when the user expands the window, not when they close it.
+    public func pictureInPictureController(
+        _ pictureInPictureController: AVPictureInPictureController,
+        restoreUserInterfaceForPictureInPictureStopWithCompletionHandler
+            completionHandler: @escaping (Bool) -> Void
+    ) {
+        isRestoringFromPiP = true
+        completionHandler(true)
     }
 
     public func pictureInPictureControllerDidStopPictureInPicture(
         _ pictureInPictureController: AVPictureInPictureController
     ) {
-        self.eventHandler.listener.onPiPModeChange(mode: PiPMode.inactive) {
-            _ in
-        }
+        let mode: PiPMode = isRestoringFromPiP ? .inactive : .closed
+        isRestoringFromPiP = false
+        self.eventHandler.listener.onPiPModeChange(mode: mode) { _ in }
     }
 }
 

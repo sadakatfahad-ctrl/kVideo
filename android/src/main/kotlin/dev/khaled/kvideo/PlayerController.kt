@@ -53,6 +53,8 @@ class PlayerController(
     lateinit var player: ExoPlayer
         private set
 
+    private var isMuted = false
+
     private lateinit var surfaceProducer: TextureRegistry.SurfaceProducer
     private val eventHandler by lazy { PlayerEventHandler(binaryMessenger, suffix, this) }
 
@@ -117,6 +119,7 @@ class PlayerController(
 
         with(player) {
             playerView.player = this
+            volume = if (isMuted) 0f else 1f
             playWhenReady = true
             if (imaSdkSettings?.isInitialized() ?: false) adsLoader.setPlayer(this)
             addListener(eventHandler)
@@ -218,6 +221,11 @@ class PlayerController(
     override fun seekForward() = player.seekForward()
     override fun seekBack() = player.seekBack()
     override fun setPlaybackSpeed(speed: Double) = player.setPlaybackSpeed(speed.toFloat())
+
+    override fun setMuted(muted: Boolean) {
+        isMuted = muted
+        if (this::player.isInitialized) player.volume = if (muted) 0f else 1f
+    }
 
 
     fun reattachPlayerSurface() {
